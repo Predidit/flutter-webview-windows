@@ -579,9 +579,15 @@ void Webview::RegisterEventHandlers() {
                             return S_OK;
                           }
 
-                          const std::string content(buffer, bytes_read);
+                          std::string content(buffer, bytes_read);
                           if (content.starts_with("#EXTM3U") &&
                               web_resource_response_received_callback_) {
+                            // Forward the whole playlist, not just its head.
+                            while (SUCCEEDED(content_stream->Read(
+                                       buffer, sizeof(buffer), &bytes_read)) &&
+                                   bytes_read > 0) {
+                              content.append(buffer, bytes_read);
+                            }
                             web_resource_response_received_callback_(
                                 url, http_method, content);
                           }
